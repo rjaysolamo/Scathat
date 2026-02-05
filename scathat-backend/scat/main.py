@@ -54,14 +54,14 @@ app = FastAPI(
 )
 
 # Add middleware
-app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])  # In production, specify actual hosts
 
 # Initialize services with demo configuration
@@ -98,7 +98,11 @@ try:
     ai_engine_service = AIEngineService()
     
     # Scan Orchestrator Service
-    ai_services = {}
+    ai_services = {
+        "source_code_analyzer": ai_engine_service,
+        "bytecode_analyzer": ai_engine_service,
+        "behavior_analyzer": ai_engine_service
+    }
     scan_orchestrator_service = ScanOrchestratorService(
         explorer_service=explorer_service,
         web3_service=web3_service,

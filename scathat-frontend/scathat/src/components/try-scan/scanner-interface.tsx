@@ -305,7 +305,7 @@ export default function ScannerInterface() {
       setScanProgress(75)
 
       // Make API call to backend for real analysis
-      const response = await fetch('http://localhost:54634/scan', {
+      const response = await fetch('http://localhost:8000/scan', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
