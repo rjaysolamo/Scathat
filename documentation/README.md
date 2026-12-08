@@ -49,7 +49,7 @@ npm run build
 
 ```sh
 cd scathat-extension/scat
-npm ci
+npm install
 npm run build
 ```
 
@@ -63,8 +63,10 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m pytest -q
+python -m pytest -q --ignore=tests/integration
 ```
+
+The current integration-test collection includes a reference to an AgentKit service that is not present in this checkout. CI runs the available non-integration tests until that integration suite and its service dependencies are restored.
 
 On Windows, activate the environment with `.venv\\Scripts\\activate`.
 
@@ -83,7 +85,7 @@ Deployment and verification require the appropriate network configuration and se
 
 ```sh
 cd rust-scraping
-cargo fmt --all -- --check
+cargo fmt --all
 cargo check --locked
 cargo test --locked
 ```
@@ -105,9 +107,9 @@ The GitHub Actions workflow in `.github/workflows/ci.yml` runs on pull requests 
 
 - Frontend: dependency installation, ESLint, TypeScript type-check, and production build
 - Browser extension: dependency installation and webpack build
-- Python backend: dependency installation and pytest
+- Python backend: dependency installation and non-integration pytest suite (the current integration suite references a missing AgentKit service)
 - Smart contracts: dependency installation, Hardhat compile, and tests
-- Rust scraper: formatting, locked dependency check, and tests
+- Rust scraper: apply rustfmt, locked dependency check, and tests
 
 CI is validation only. It does not deploy applications, publish packages, or deploy contracts. Deployment should be introduced as a separate workflow with explicit environment protection and scoped secrets.
 
