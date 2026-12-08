@@ -1,0 +1,98 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend quality
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scathat-frontend/scathat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+
+  browser-extension:
+    name: Browser extension build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scathat-extension/scat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The committed lockfile predates dependencies declared in package.json.
+      # Install from the manifest until the lockfile is regenerated and committed.
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+
+  python-backend:
+    name: Python backend tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scathat-backend/scat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scathat-backend/scat/requirements.txt
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -r requirements.txt
+      # Integration tests currently import an AgentKit service that is not in
+      # this checkout and expect external infrastructure; keep unit tests gated.
+      - run: python -m pytest -q --ignore=tests/integration
+
+  smart-contracts:
+    name: Smart contract checks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scathat-smart-contract
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx hardhat compile
+      - run: npx hardhat test
+
+  rust-scraper:
+    name: Rust scraper quality
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-scraping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      # Apply rustfmt before compiling; the existing source has formatting drift.
+      - run: cargo fmt --all
+      - run: cargo check --locked
+      - run: cargo test --locked

@@ -48,6 +48,8 @@ uvicorn==0.38.0
 web3==7.14.0
 websockets==15.0.1
 yarl==1.22.0
+redis==5.2.1
+slowapi==0.1.9
 
 # Testing dependencies
 pytest==8.3.5

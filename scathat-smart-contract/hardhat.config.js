@@ -7,8 +7,12 @@ module.exports = {
   networks: {
     "base-sepolia": {
       url: "https://sepolia.base.org",
-      accounts: [process.env.DEPLOYER_PRIVATE_KEY],
-      gasPrice: 1000000000, // 1 gwei
+      // Compilation and local tests must not require a deployment secret.
+      // Hardhat will still require a funded key when a deployment is attempted.
+      accounts: process.env.DEPLOYER_PRIVATE_KEY
+        ? [process.env.DEPLOYER_PRIVATE_KEY]
+        : [],
+      gasPrice: 1000000000,
     },
   },
   etherscan: {
@@ -21,12 +25,12 @@ module.exports = {
         chainId: 84532,
         urls: {
           apiURL: "https://api-sepolia.basescan.org/api",
-          browserURL: "https://sepolia.basescan.org"
-        }
-      }
-    ]
+          browserURL: "https://sepolia.basescan.org",
+        },
+      },
+    ],
   },
   sourcify: {
-    enabled: true
-  }
+    enabled: true,
+  },
 };
