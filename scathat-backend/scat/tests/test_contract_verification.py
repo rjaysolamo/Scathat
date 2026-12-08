@@ -6,7 +6,6 @@ and gas optimization capabilities.
 """
 
 import pytest
-import os
 from unittest.mock import Mock, patch
 from web3 import Web3
 
@@ -14,7 +13,7 @@ from services.web3_service import Web3Service, Web3Config, InsufficientFundsErro
 from services.contract_verification_service import ContractVerificationService, VerificationStatus
 
 # Test configuration
-TEST_RPC_URL = os.getenv('TEST_RPC_URL', 'https://base-sepolia.g.alchemy.com/v2/demo')
+TEST_RPC_URL = 'http://127.0.0.1:8545'
 TEST_CHAIN_ID = 84532  # Base Sepolia
 TEST_CONTRACT_ADDRESS = '0x70f5a33cdB629E3d174e4976341EF7Fe2fA4D4F1'  # Example contract
 
@@ -28,7 +27,10 @@ def web3_service():
         explorer_url='https://base-sepolia.blockscout.com',
         native_currency='ETH'
     )
-    return Web3Service(config)
+    with patch('services.web3_service.Web3.is_connected', return_value=True):
+        service = Web3Service(config)
+    service.w3.eth.get_code = Mock(return_value=b'')
+    return service
 
 @pytest.fixture
 def verification_service(web3_service):
